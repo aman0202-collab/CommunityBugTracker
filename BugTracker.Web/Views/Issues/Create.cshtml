@@ -1,0 +1,19 @@
+@model IssueFormViewModel
+@{ ViewData["Title"] = "Report an issue"; }
+
+<h1>Report an issue</h1>
+<div class="form-layout">
+    <form asp-action="Create" method="post" class="panel form">
+        <partial name="_IssueForm" model="Model" />
+        <button type="submit">Submit issue</button>
+    </form>
+    <aside class="tips">
+        <h2>Write a clear report</h2>
+        <ul>
+            <li>Describe one problem in each report.</li>
+            <li>Say where it happens and when you first noticed it.</li>
+            <li>Search the issue list first, so the same problem is not reported twice.</li>
+            <li>Use <strong>Critical</strong> only for danger or a complete breakdown.</li>
+        </ul>
+    </aside>
+</div>

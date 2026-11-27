@@ -1,0 +1,82 @@
+@model IssueListViewModel
+@{
+    ViewData["Title"] = "All issues";
+    var f = Model.Filter;
+    var current = Model.Results.Page;
+    var total = Model.Results.TotalCount;
+    // Keeps the current filters while moving between pages
+    Dictionary<string, string> RouteFor(int target) => new()
+    {
+        ["Search"] = f.Search ?? "",
+        ["Status"] = f.Status ?? "",
+        ["Priority"] = f.Priority ?? "",
+        ["CategoryId"] = f.CategoryId?.ToString() ?? "",
+        ["Page"] = target.ToString()
+    };
+}
+
+<div class="section-head">
+    <div>
+        <h1>All issues</h1>
+        <p class="muted">@total @(total == 1 ? "issue" : "issues") found</p>
+    </div>
+    <a class="button" asp-action="Create">Report an issue</a>
+</div>
+
+<form asp-action="Index" method="get" class="panel filters" role="search">
+    <div class="search-field">
+        <label for="Search">Search</label>
+        <input type="search" id="Search" name="Search" value="@f.Search" placeholder="Title or description" maxlength="100" />
+    </div>
+    <div>
+        <label for="Status">Status</label>
+        <select id="Status" name="Status">
+            <option value="">Any status</option>
+            @foreach (var s in IssueOptions.Statuses)
+            {
+                <option value="@s" selected="@(f.Status == s)">@s</option>
+            }
+        </select>
+    </div>
+    <div>
+        <label for="Priority">Priority</label>
+        <select id="Priority" name="Priority">
+            <option value="">Any priority</option>
+            @foreach (var p in IssueOptions.Priorities)
+            {
+                <option value="@p" selected="@(f.Priority == p)">@p</option>
+            }
+        </select>
+    </div>
+    <div>
+        <label for="CategoryId">Category</label>
+        <select id="CategoryId" name="CategoryId">
+            <option value="">Any category</option>
+            @foreach (var c in Model.Categories)
+            {
+                <option value="@c.CategoryId" selected="@(f.CategoryId == c.CategoryId)">@c.Name</option>
+            }
+        </select>
+    </div>
+    <div class="filter-actions">
+        <button type="submit">Search</button>
+        <a class="button ghost" asp-action="Index">Clear</a>
+    </div>
+</form>
+
+<partial name="_IssueTable" model="Model.Results.Items" />
+
+@if (Model.Results.TotalPages > 1 || current > 1)
+{
+    <nav class="pager" aria-label="Pages">
+        @if (current > 1)
+        {
+            <a class="button ghost" asp-action="Index" asp-all-route-data="RouteFor(current - 1)">Previous</a>
+        }
+        <span>Page @current of @Model.Results.TotalPages</span>
+        @if (current < Model.Results.TotalPages)
+        {
+            <a class="button ghost" asp-action="Index" asp-all-route-data="RouteFor(current + 1)">Next</a>
+        }
+    </nav>
+}

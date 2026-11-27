@@ -1,0 +1,30 @@
+@model LoginViewModel
+@{ ViewData["Title"] = "Log in"; }
+
+<div class="auth">
+    <div class="auth-side">
+        <h2>Welcome back</h2>
+        <p>Log in to keep track of the problems you care about.</p>
+        <ul>
+            <li>Report a new issue</li>
+            <li>Comment and share updates</li>
+            <li>Show that a problem affects you too</li>
+        </ul>
+    </div>
+    <div class="auth-form">
+        <h1>Log in</h1>
+        <form asp-action="Login" asp-route-returnUrl="@ViewData["ReturnUrl"]" method="post" class="form">
+            <div asp-validation-summary="ModelOnly" class="error"></div>
+            <label asp-for="Email"></label>
+            <input asp-for="Email" autocomplete="email" />
+            <span asp-validation-for="Email" class="error"></span>
+
+            <label asp-for="Password"></label>
+            <input asp-for="Password" autocomplete="current-password" />
+            <span asp-validation-for="Password" class="error"></span>
+
+            <button type="submit" class="wide">Log in</button>
+        </form>
+        <p style="margin: 18px 0 0">New here? <a asp-action="Register">Create an account</a></p>
+    </div>
+</div>

@@ -1,0 +1,11 @@
+@model IssueFormViewModel
+@{ ViewData["Title"] = "Edit issue"; }
+
+<a class="back" asp-action="Details" asp-route-id="@Context.Request.RouteValues["id"]">Back to the issue</a>
+<h1>Edit issue</h1>
+<div class="form-layout">
+    <form asp-action="Edit" asp-route-id="@Context.Request.RouteValues["id"]" method="post" class="panel form">
+        <partial name="_IssueForm" model="Model" />
+        <button type="submit">Save changes</button>
+    </form>
+</div>

@@ -1,0 +1,109 @@
+@model IssueDetailsViewModel
+@{
+    var issue = Model.Issue;
+    ViewData["Title"] = issue.Title;
+    var loggedIn = User.Identity?.IsAuthenticated == true;
+    var statusClass = "status-" + IssueOptions.CssName(issue.Status);
+}
+
+<a class="back" asp-action="Index">Back to all issues</a>
+<h1><span class="muted">#@issue.IssueId</span> @issue.Title</h1>
+
+<ol class="progress @statusClass" aria-label="Current status">
+    @foreach (var s in IssueOptions.Statuses)
+    {
+        <li aria-current="@(s == issue.Status ? "step" : null)">@s</li>
+    }
+</ol>
+
+<div class="detail">
+    <article class="panel description">
+        <h2>What is the problem?</h2>
+        <p class="body-text">@issue.Description</p>
+    </article>
+
+    <aside class="side">
+        <div class="panel support">
+            <strong>@issue.VoteCount</strong>
+            <p>@(issue.VoteCount == 1 ? "member is" : "members are") affected</p>
+            @if (loggedIn)
+            {
+                <form asp-action="Support" asp-route-id="@issue.IssueId" method="post">
+                    <button type="submit" class="wide @(Model.HasVoted ? "ghost" : "")">@(Model.HasVoted ? "Withdraw my support" : "This affects me too")</button>
+                </form>
+            }
+        </div>
+
+        <div class="panel">
+            <h2>Details</h2>
+            <dl class="facts @statusClass">
+                <div><dt>Status</dt><dd><span class="pill">@issue.Status</span></dd></div>
+                <div><dt>Priority</dt><dd><span class="priority priority-@IssueOptions.CssName(issue.Priority)">@issue.Priority</span></dd></div>
+                <div><dt>Category</dt><dd><span class="category">@issue.CategoryName</span></dd></div>
+                <div><dt>Reported by</dt><dd>@issue.ReporterName</dd></div>
+                <div><dt>Reported on</dt><dd>@issue.CreatedAt.ToString("dd MMM yyyy, HH:mm")</dd></div>
+                @if (issue.UpdatedAt is not null)
+                {
+                    <div><dt>Last updated</dt><dd>@issue.UpdatedAt.Value.ToString("dd MMM yyyy, HH:mm")</dd></div>
+                }
+            </dl>
+            @if (Model.CanEdit)
+            {
+                <a class="button ghost wide" asp-action="Edit" asp-route-id="@issue.IssueId">Edit issue</a>
+            }
+        </div>
+
+        @if (User.IsInRole("Admin"))
+        {
+            <section class="panel admin">
+                <h2>Administrator</h2>
+                <form asp-action="ChangeStatus" asp-route-id="@issue.IssueId" method="post">
+                    <label for="status">New status</label>
+                    <select id="status" name="status">
+                        @foreach (var s in IssueOptions.Statuses)
+                        {
+                            <option value="@s" selected="@(issue.Status == s)">@s</option>
+                        }
+                    </select>
+                    <button type="submit" class="wide">Change status</button>
+                </form>
+                <form asp-action="Delete" asp-route-id="@issue.IssueId" method="post"
+                      onsubmit="return confirm('Delete this issue permanently?');">
+                    <button type="submit" class="danger wide">Delete issue</button>
+                </form>
+            </section>
+        }
+    </aside>
+
+    <section class="comments">
+        <h2>Comments (@Model.Comments.Count)</h2>
+        @if (Model.Comments.Count == 0)
+        {
+            <p class="muted">No comments yet. Share an update or more detail.</p>
+        }
+        @foreach (var comment in Model.Comments)
+        {
+            <article class="comment">
+                <span class="avatar" aria-hidden="true">@IssueOptions.Initial(comment.AuthorName)</span>
+                <div class="comment-box">
+                    <p class="meta"><strong>@comment.AuthorName</strong> <span>@comment.CreatedAt.ToString("dd MMM yyyy, HH:mm")</span></p>
+                    <p class="body-text">@comment.Body</p>
+                </div>
+            </article>
+        }
+
+        @if (loggedIn)
+        {
+            <form asp-action="Comment" asp-route-id="@issue.IssueId" method="post" class="panel form">
+                <label for="body" style="margin-top: 0">Add a comment</label>
+                <textarea id="body" name="body" rows="3" maxlength="1000" required></textarea>
+                <button type="submit">Post comment</button>
+            </form>
+        }
+        else
+        {
+            <p class="panel"><a asp-controller="Account" asp-action="Login"
+                  asp-route-returnUrl="@($"/Issues/Details/{issue.IssueId}")">Log in</a> to comment or support this issue.</p>
+        }
+    </section>
+</div>

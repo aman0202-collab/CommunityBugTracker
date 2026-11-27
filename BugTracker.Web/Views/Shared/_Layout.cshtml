@@ -1,0 +1,64 @@
+@{
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString();
+    var action = ViewContext.RouteData.Values["action"]?.ToString();
+    // Marks the menu link of the page being viewed
+    string? Current(string c, string a) => controller == c && action == a ? "page" : null;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#211c4e" />
+    <title>@ViewData["Title"] - Community Bug Tracker</title>
+    <link rel="icon" href="~/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <header class="topbar">
+        <div class="container">
+            <a class="brand" asp-controller="Home" asp-action="Index">
+                <img src="~/favicon.svg" alt="" />
+                Community Bug Tracker
+            </a>
+            <nav aria-label="Main">
+                <a asp-controller="Home" asp-action="Index" aria-current="@Current("Home", "Index")">Dashboard</a>
+                <a asp-controller="Issues" asp-action="Index" aria-current="@Current("Issues", "Index")">All issues</a>
+                <a asp-controller="Issues" asp-action="Create" aria-current="@Current("Issues", "Create")">Report issue</a>
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <div class="user">
+                        <span class="avatar" aria-hidden="true">@IssueOptions.Initial(User.Identity.Name)</span>
+                        <span class="user-name">@User.Identity.Name</span>
+                        <form asp-controller="Account" asp-action="Logout" method="post">
+                            <button type="submit" class="small on-dark">Log out</button>
+                        </form>
+                    </div>
+                }
+                else
+                {
+                    <a asp-controller="Account" asp-action="Login" aria-current="@Current("Account", "Login")">Log in</a>
+                    <a asp-controller="Account" asp-action="Register" aria-current="@Current("Account", "Register")">Register</a>
+                }
+            </nav>
+        </div>
+    </header>
+
+    @await RenderSectionAsync("Hero", required: false)
+
+    <main class="container">
+        @if (TempData["Message"] is string message)
+        {
+            <p class="message" role="status">@message</p>
+        }
+        @RenderBody()
+    </main>
+
+    <footer>
+        <div class="container">
+            <span>Community Bug Tracker: report problems and follow them until they are fixed.</span>
+            <span>Built with ASP.NET Core, MVC and ADO.NET</span>
+        </div>
+    </footer>
+</body>
+</html>

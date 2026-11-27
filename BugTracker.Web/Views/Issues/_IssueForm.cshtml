@@ -1,0 +1,26 @@
+@model IssueFormViewModel
+
+<div asp-validation-summary="ModelOnly" class="error"></div>
+
+<label asp-for="Title"></label>
+<input asp-for="Title" maxlength="150" placeholder="Example: Street light near the gate is not working" />
+<span asp-validation-for="Title" class="error"></span>
+
+<label asp-for="Description"></label>
+<textarea asp-for="Description" rows="7" maxlength="4000" placeholder="What happened, where, and since when?"></textarea>
+<span asp-validation-for="Description" class="error"></span>
+
+<div class="field-row">
+    <div>
+        <label asp-for="CategoryId"></label>
+        <select asp-for="CategoryId" asp-items="@(new SelectList(Model.Categories, "CategoryId", "Name"))">
+            <option value="">Choose a category</option>
+        </select>
+        <span asp-validation-for="CategoryId" class="error"></span>
+    </div>
+    <div>
+        <label asp-for="Priority"></label>
+        <select asp-for="Priority" asp-items="@(new SelectList(IssueOptions.Priorities))"></select>
+        <span asp-validation-for="Priority" class="error"></span>
+    </div>
+</div>

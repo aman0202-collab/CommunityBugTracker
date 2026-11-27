@@ -1,0 +1,43 @@
+@model DashboardViewModel
+@{
+    ViewData["Title"] = "Dashboard";
+    var hints = new Dictionary<string, string>
+    {
+        ["Open"] = "Waiting for action",
+        ["In Progress"] = "Being worked on",
+        ["Resolved"] = "Fixed",
+        ["Closed"] = "No further action"
+    };
+}
+
+@section Hero {
+    <section class="hero">
+        <div class="container">
+            <h1><span>Report a problem.</span> <span>Follow it until it is fixed.</span></h1>
+            <p>A shared place for our community to record issues, add support and see what is being done.</p>
+            <div class="hero-actions">
+                <a class="button light" asp-controller="Issues" asp-action="Create">Report an issue</a>
+                <a class="button outline-light" asp-controller="Issues" asp-action="Index">Browse all issues</a>
+            </div>
+        </div>
+    </section>
+}
+
+<ol class="track" aria-label="Issues in each status">
+    @foreach (var item in Model.StatusCounts)
+    {
+        <li>
+            <a class="stage stage-@IssueOptions.CssName(item.Key)" asp-controller="Issues" asp-action="Index" asp-route-status="@item.Key">
+                <strong>@item.Value</strong>
+                <span>@item.Key</span>
+                <small>@hints.GetValueOrDefault(item.Key)</small>
+            </a>
+        </li>
+    }
+</ol>
+
+<div class="section-head">
+    <h2>Latest issues</h2>
+    <a class="button ghost" asp-controller="Issues" asp-action="Index">View all</a>
+</div>
+<partial name="_IssueTable" model="Model.LatestIssues" />
